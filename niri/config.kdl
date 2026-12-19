@@ -1,4 +1,4 @@
-//------------------------------------------------------------------------------
+
 // UnclassedPenguin Niri config
 // https://yalter.github.io/niri/Configuration:-Introduction
 //------------------------------------------------------------------------------
@@ -10,7 +10,7 @@ input {
     mod-key "Alt"
     keyboard {
         xkb {
-            options "caps:ctrl_modifier,ctrl:swapcaps"
+//            options "caps:ctrl_modifier,ctrl:swapcaps"
         }
         numlock
     }
@@ -37,31 +37,36 @@ overview {
 // Layout
 //------------------------------------------------------------------------------
 layout {
-    gaps 4
+    gaps 3
     center-focused-column "never"
 
     preset-column-widths {
-        proportion 0.33333
+        //proportion 0.333
+        //proportion 0.5
+        //proportion 0.667
         proportion 0.5
-        proportion 0.66667
+        proportion 1.0
     }
 
     //preset-window-heights { }
 
-    default-column-width { proportion 0.5; }
+    //default-column-width { proportion 0.5; }
+    default-column-width { proportion 1.0; }
 
     // Window focus ring
     focus-ring {
         width 1
-        active-color "#ae39ee"
-        active-gradient from="#ae39ee" to="#ffffff" angle=125
+        //active-color "#f25f5c"
+        active-color "#b93972"
+        //active-color "#ae39ee"
+        //active-gradient from="#ae39ee" to="#ffffff" angle=125
         inactive-color "#505050"
     }
 
     // Window borders
     border {
         off
-        width 2
+        width 1
         active-color "#ffc87f"
         inactive-color "#505050"
         urgent-color "#9b0000"
@@ -92,6 +97,9 @@ layout {
 // Start random wallpaper script
 spawn-at-startup "/home/tyler/.bin/niri-random-wallpaper"
 
+// Start notification daemon
+spawn-at-startup "mako"
+
 //------------------------------------------------------------------------------
 
 // Disable "important hotkey" popup on startup
@@ -103,6 +111,30 @@ hotkey-overlay {
 prefer-no-csd
 
 screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
+
+
+//------------------------------------------------------------------------------
+// Display
+//------------------------------------------------------------------------------
+
+output "eDP-1" {
+    scale 1.15
+}
+
+output "DP-3" {
+    scale 0.9
+}
+
+//------------------------------------------------------------------------------
+// Window rules
+//------------------------------------------------------------------------------
+
+window-rule {
+    match app-id="^xdg-desktop-portal-gtk"
+
+    default-column-width { fixed 900; }
+    default-window-height { fixed 650; }
+}
 
 //------------------------------------------------------------------------------
 // Animations
@@ -120,14 +152,14 @@ window-rule {
 
 // Window radius for all windows
 window-rule {
-    geometry-corner-radius 5
+    geometry-corner-radius 2
     clip-to-geometry true
 }
 
 // open maximized
-/-window-rule {
-    open-maximized-to-edges true
-}
+// window-rule {
+//    open-maximized-to-edges true
+//}
 
 
 //------------------------------------------------------------------------------
@@ -142,10 +174,14 @@ binds {
     Mod+Return hotkey-overlay-title="Open a Terminal: kitty" { spawn "kitty"; }
     Super+B hotkey-overlay-title="Toggles eww bar" { spawn "/home/tyler/.bin/togglebar"; }
     Mod+B hotkey-overlay-title="Change wallpaper" { spawn-sh "kill -USR1 $(cat ~/.cache/niri-random-wallpaper.pid)"; }
-    Mod+D hotkey-overlay-title="Application launcher: rofi" { spawn-sh "rofi -show drun -font 'mono 11'"; }
+    Mod+D hotkey-overlay-title="Application launcher: rofi" { spawn-sh "rofi -show drun -font 'Fira Code 12'"; }
     Super+D hotkey-overlay-title="Application launcher: fuzzel" { spawn "fuzzel"; }
-    Mod+A hotkey-overlay-title="Scratch Kitty Terminal" { spawn-sh "kitten quick-access-terminal"; }
+        // Use the one below if only a single monitor
+    //Mod+A hotkey-overlay-title="Scratch Kitty Terminal" { spawn-sh "kitten quick-access-terminal"; }
+        // Use the one below if more than 1 monitor
+    Mod+A hotkey-overlay-title="Scratch Kitty Terminal" { spawn-sh "scratchterm"; }
     Super+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }
+    Mod+S hotkey-overlay-title="Time/bat Status" { spawn "statusnotify"; }
 
     Super+Alt+S allow-when-locked=true hotkey-overlay-title=null { spawn-sh "pkill orca || exec orca"; }
 
@@ -179,10 +215,10 @@ binds {
     Mod+K     { focus-window-or-workspace-up; }
     Mod+L     { focus-column-right; }
 
-    Mod+Shift+Left  { move-column-left; }
+    //Mod+Shift+Left  { move-column-left; }
     Mod+Shift+Down  { move-window-down; }
     Mod+Shift+Up    { move-window-up; }
-    Mod+Shift+Right { move-column-right; }
+    //Mod+Shift+Right { move-column-right; }
     Mod+Shift+H     { move-column-left; }
     Mod+Shift+J     { move-window-down-or-to-workspace-down; }
     Mod+Shift+K     { move-window-up-or-to-workspace-up; }
@@ -201,6 +237,12 @@ binds {
     Mod+Ctrl+Page_Up   { move-column-to-workspace-up; }
     Mod+Ctrl+J         { move-column-to-workspace-down; }
     Mod+Ctrl+K         { move-column-to-workspace-up; }
+
+    // Multiple monitors
+    Mod+Ctrl+U         { move-window-to-monitor-left; }
+    Mod+Ctrl+P         { move-window-to-monitor-right; }
+    Mod+Ctrl+H         { focus-monitor-left; } 
+    Mod+Ctrl+L         { focus-monitor-right; } 
 
     // Focus workspace n
     Mod+1 { focus-workspace 1; }
@@ -244,10 +286,10 @@ binds {
     // Expel the bottom window from the focused column to the right.
     Mod+Period { expel-window-from-column; }
 
-    Mod+R { switch-preset-column-width; }
+    Mod+M { switch-preset-column-width; }
     Mod+Shift+R { switch-preset-window-height; }
     Mod+Ctrl+R { reset-window-height; }
-    Mod+M { maximize-column; }
+    Mod+R { maximize-column; }
     Mod+F { fullscreen-window; }
 
     // Expand the focused column to space not taken up by other fully visible columns.
