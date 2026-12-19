@@ -1,0 +1,59 @@
+#!/bin/sh
+# Sends the time and battery percentage as a desktop notification.
+
+#time=$(date '+%a %d %b  %-I:%M %p')
+#body="$time"
+
+# First battery found, if any (desktops won't have one)
+#for bat in /sys/class/power_supply/BAT*; do
+    #[ -r "$bat/capacity" ] || continue
+    #cap=$(cat "$bat/capacity")
+    #status=$(cat "$bat/status")
+    #body="$time
+#Bat $cap% ($status)"
+    #break
+#done
+
+#notify-send -a statusnotify -t 8000 -h string:x-canonical-private-synchronous:statusnotify "$body"
+
+
+
+
+
+# newer version...try it out
+# Toggles a notification showing the time and battery percentage.
+# First run shows it (auto-closes after 10s), second run closes it early.
+
+timeout=10
+state="${XDG_RUNTIME_DIR:-/tmp}/statusnotify.id"
+
+# Already showing: close it and exit
+if [ -f "$state" ]; then
+    id=$(cat "$state")
+    rm -f "$state"
+    gdbus call --session \
+        --dest org.freedesktop.Notifications \
+        --object-path /org/freedesktop/Notifications \
+        --method org.freedesktop.Notifications.CloseNotification "$id" >/dev/null 2>&1
+    exit 0
+fi
+
+body=$(date '+%a %d %b  %-I:%M %p')
+
+# First battery found, if any (desktops won't have one)
+for bat in /sys/class/power_supply/BAT*; do
+    [ -r "$bat/capacity" ] || continue
+    body="$body
+Bat $(cat "$bat/capacity")% ($(cat "$bat/status"))"
+    break
+done
+
+id=$(notify-send -a statusnotify -t $((timeout * 1000)) -p "$body")
+echo "$id" > "$state"
+
+# When the timeout passes, clear the state file, but only if it still
+# belongs to this notification (not a newer one shown after an early close)
+(
+    sleep "$timeout"
+    [ "$(cat "$state" 2>/dev/null)" = "$id" ] && rm -f "$state"
+) >/dev/null 2>&1 &

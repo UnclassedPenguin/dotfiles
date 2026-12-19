@@ -1,0 +1,61 @@
+#!/bin/sh
+# remindme - show a desktop notification after a delay
+# usage: remindme 30m "go do something"
+
+usage() {
+    echo "usage: remindme TIME MESSAGE" >&2
+    echo "  TIME: 45s, 30m, 2h, 1d, 1h30m (a bare number means minutes)" >&2
+    exit 1
+}
+
+[ $# -ge 2 ] || usage
+command -v notify-send >/dev/null 2>&1 || {
+    echo "remindme: notify-send not found (emerge x11-libs/libnotify)" >&2
+    exit 1
+}
+
+spec=$1
+shift
+msg=$*
+
+# a bare number means minutes
+case $spec in
+    *[!0-9]*) ;;
+    *) spec=${spec}m ;;
+esac
+
+# turn something like 1h30m into seconds
+total=0
+rest=$spec
+while [ -n "$rest" ]; do
+    num=${rest%%[!0-9]*}
+    [ -n "$num" ] || usage
+    rest=${rest#"$num"}
+    case $rest in
+        s*) mult=1 ;;
+        m*) mult=60 ;;
+        h*) mult=3600 ;;
+        d*) mult=86400 ;;
+        *) usage ;;
+    esac
+    rest=${rest#?}
+    # strip leading zeros so 08 isn't read as octal
+    num=${num#"${num%%[!0]*}"}
+    total=$((total + ${num:-0} * mult))
+done
+
+[ "$total" -gt 0 ] || usage
+
+end=$(($(date +%s) + total))
+
+# Run in the background, detached from the terminal. Checking the clock
+# (instead of one long sleep) keeps the time right across suspend.
+setsid -f sh -c '
+    while left=$(($1 - $(date +%s))); [ "$left" -gt 0 ]; do
+        [ "$left" -gt 5 ] && left=5
+        sleep "$left"
+    done
+    notify-send -u critical -a remindme -- "Reminder" "$2"
+' remindme "$end" "$msg" </dev/null >/dev/null 2>&1
+
+echo "Reminder set for $(date -d "@$end" '+%a %H:%M:%S'): $msg"
